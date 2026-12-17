@@ -2,7 +2,7 @@
 
 **Sistema de Monitoramento da Aprendizagem e Indicadores Educacionais (SIMAE)**
 
-Plataforma pensada para a rede municipal de Ensino Fundamental: gestão escolar, planejamento pedagógico, avaliações e indicadores. Marca de trabalho: GNOSIA (disponibilidade para registro ainda não verificada).
+Plataforma pensada para a rede municipal de Ensino Fundamental: gestão escolar, planejamento pedagógico, avaliações e indicadores. Identidade do produto: GNOSIA (disponibilidade para registro ainda não verificada).
 
 ## Versão 0.1.0 — demonstração
 
@@ -57,3 +57,7 @@ A migração inicial foi executada no Neon, no projeto GNOSIA (São Paulo), banc
 - PWA: manifesto, ícones, serviço de cache da interface e botão de instalação. Para instalar no celular, acesse um endereço HTTPS compatível com o navegador. A disponibilidade do comando de instalação depende do dispositivo. As imagens permanecem em memória e não são enviadas ao servidor.
 - A migração `db/002_monthly_assessment.sql` prepara a modelagem de matrizes versionadas, habilidades e revisão por item, sem conceder acesso público. A API ainda está pendente.
 - Fontes de referência para próxima importação: [INEP — Matrizes e escalas SAEB](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/saeb/matrizes-e-escalas) e documentação da SEDUC/PI sobre SAEPI. Não foram reproduzidas questões oficiais.
+
+## Identidade visual
+
+Preto `#121212`, laranja `#FF6B00`, branco `#FFFFFF` e cinza claro `#F4F4F5`. Interface responsiva com contraste de texto e botão Instalar Gnosia. Logotipo e ícones definitivos pendentes.
