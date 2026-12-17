@@ -1,5 +1,5 @@
 // Only cache the static, fictional demo shell; never images, credentials, or API data.
-const CACHE='gnosia-static-v0.2.0';
+const CACHE='gnosia-static-v0.2.0-brand1';
 const STATIC=['./','./index.html','./app.js','./model.js','./scanner.js','./omr.js','./style.css','./logo.svg','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png'].map(x=>new URL(x,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
