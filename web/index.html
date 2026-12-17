@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#143935">
+<meta name="description" content="GNOSIA — Gestão e inteligência educacional. Ambiente demonstrativo.">
+<title>GNOSIA | Inteligência Educacional</title>
+<link rel="icon" href="./logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><img src="./logo.svg" alt="" width="48" height="48"><div><strong>GNOSIA</strong><span>Inteligência educacional</span></div></div>
+  <nav aria-label="Módulos" id="nav"></nav>
+  <div class="side-footer"><span>SIMAE • v0.1</span><small>Ambiente de demonstração</small></div>
+</aside>
+<div class="workspace">
+  <header class="top"><button id="menu" type="button" class="mobile-menu" aria-label="Abrir menu" aria-expanded="false">☰</button><div class="top-context"><span>Rede municipal</span><strong>Ensino Fundamental</strong></div><button class="subtle" id="reset" type="button">Restaurar demonstração</button><div class="avatar" aria-label="Perfil demonstrativo de administração">AD</div></header>
+  <main id="main" tabindex="-1">
+    <div class="demo"><strong>Prévia funcional</strong> · Somente informações fictícias. Não use dados reais de estudantes. Os registros da sessão serão descartados ao recarregar.</div>
+    <section id="page" aria-live="off"></section>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </main>
+  <footer>GNOSIA · Sistema de Monitoramento da Aprendizagem e Indicadores Educacionais</footer>
+</div>
+<dialog id="editor"><form id="edit-form"><div class="dialog-head"><div><h2 id="dialog-title"></h2><p id="dialog-note"></p></div><button type="button" class="icon-button" id="cancel-top" aria-label="Fechar">×</button></div><div class="form-grid" id="fields"></div><p id="form-error" role="alert" class="error"></p><div class="dialog-actions"><button type="button" class="subtle" id="cancel">Cancelar</button><button class="primary" type="submit">Salvar registro</button></div></form></dialog>
+</body>
+</html>
