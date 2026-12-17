@@ -42,3 +42,7 @@ A migração inicial está em [db/001_initial.sql](db/001_initial.sql). Cria o e
 6. Implantação privada/ambiente institucional. Nenhuma publicação pública nesta versão.
 
 O projeto permanece no repositório privado SIMAE, sem alterar Passo Seguro ou Curativo Azul.
+
+### Migração aplicada em 17/12/2026
+
+A migração inicial foi executada no Neon, no projeto GNOSIA (São Paulo), banco `neondb`, branch `production`. A verificação independente confirmou 21 tabelas, 21 com RLS habilitada e forçada, e zero políticas de acesso. O esquema encontra-se pronto para a etapa de autorização, mas permanece fechado à aplicação. Não há credenciais ou dados pessoais neste repositório.

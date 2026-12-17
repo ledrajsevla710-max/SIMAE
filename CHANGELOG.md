@@ -6,3 +6,4 @@
 - Migração PostgreSQL inicial e isolamento de acesso por padrão.
 - Testes unitários sobre validações, dependências e cálculos.
 - Persistência real, autenticação, validação oficial curricular, OMR e publicação ainda pendentes.
+- Migração inicial executada no Neon, com confirmação de 21 tabelas e RLS forçada em todas. Nome do projeto Neon atualizado para GNOSIA.
