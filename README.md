@@ -46,3 +46,14 @@ O projeto permanece no repositório privado SIMAE, sem alterar Passo Seguro ou C
 ### Migração aplicada em 17/12/2026
 
 A migração inicial foi executada no Neon, no projeto GNOSIA (São Paulo), banco `neondb`, branch `production`. A verificação independente confirmou 21 tabelas, 21 com RLS habilitada e forçada, e zero políticas de acesso. O esquema encontra-se pronto para a etapa de autorização, mas permanece fechado à aplicação. Não há credenciais ou dados pessoais neste repositório.
+
+## Versão 0.2.0 — avaliação mensal e celular
+
+- Questões têm fonte de referência (SAEB, SAEPI ou INTERNA), edição e código, sem confundir códigos e escalas. As referências oficiais ainda precisam ser importadas e verificadas.
+- Avaliações possuem mês de referência coerente com a data. Uma prova pode reunir questões de diferentes matrizes da mesma disciplina.
+- A prova imprime um cartão de até 30 itens objetivos, com quatro marcadores. O professor seleciona a prova, fotografa a folha e toca nos centros dos quatro marcadores em ordem. A leitura OMR local sugere marcações; respostas duplas ou incertas são revisadas. Nenhuma nota é finalizada automaticamente.
+- Questões discursivas têm foto temporária, critério e pontuação manual pelo professor. OCR/manuscritos e sugestão de correção por IA não foram implementados.
+- A nota revisada gera percentual interno e resumo por matriz/habilidade. Não é proficiência oficial.
+- PWA: manifesto, ícones, serviço de cache da interface e botão de instalação. Para instalar no celular, acesse um endereço HTTPS compatível com o navegador. A disponibilidade do comando de instalação depende do dispositivo. As imagens permanecem em memória e não são enviadas ao servidor.
+- A migração `db/002_monthly_assessment.sql` prepara a modelagem de matrizes versionadas, habilidades e revisão por item, sem conceder acesso público. A API ainda está pendente.
+- Fontes de referência para próxima importação: [INEP — Matrizes e escalas SAEB](https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/saeb/matrizes-e-escalas) e documentação da SEDUC/PI sobre SAEPI. Não foram reproduzidas questões oficiais.

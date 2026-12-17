@@ -1,4 +1,5 @@
 export const SUBJECTS=['Língua Portuguesa','Matemática','Ciências','História','Geografia','Arte','Educação Física','Língua Inglesa'];
+export const MATRIX_TYPES=['SAEB','SAEPI','INTERNA'];
 export const roles=['Administrador de rede','Gestor escolar','Coordenação pedagógica','Professor'];
 const make = (id,fields) => ({id,...fields});
 export function demoData(){
@@ -8,8 +9,8 @@ export function demoData(){
     students:[make('alu-1',{code:'DEMO-A01',class:'tur-1',status:'Matriculado'}),make('alu-2',{code:'DEMO-A02',class:'tur-1',status:'Matriculado'}),make('alu-3',{code:'DEMO-A03',class:'tur-2',status:'Matriculado'}),make('alu-4',{code:'DEMO-A04',class:'tur-2',status:'Matriculado'}),make('alu-5',{code:'DEMO-A05',class:'tur-3',status:'Matriculado'}),make('alu-6',{code:'DEMO-A06',class:'tur-3',status:'Matriculado'})],
     staff:[make('prof-1',{name:'Docente demonstrativo 01',school:'esc-1',role:'Professor'}),make('prof-2',{name:'Docente demonstrativo 02',school:'esc-2',role:'Professor'}),make('ges-1',{name:'Gestão demonstrativa 01',school:'esc-1',role:'Gestor escolar'})],
     plans:[make('plan-1',{title:'Leitura e interpretação',class:'tur-1',teacher:'prof-1',subject:'Língua Portuguesa',skill:'EF35LP03',date:'2026-12-01',description:'Identificar a ideia central de um texto curto e discutir em grupo.',status:'Registrado'}),make('plan-2',{title:'Resolução de problemas',class:'tur-3',teacher:'prof-2',subject:'Matemática',skill:'EF09MA03',date:'2026-12-10',description:'Resolver problemas com números reais e justificar estratégias.',status:'Rascunho'})],
-    questions:[make('q-1',{subject:'Matemática',skill:'EF05MA07',kind:'Objetiva',prompt:'Uma biblioteca tem 36 livros e recebe mais 24. Quantos livros passa a ter?',a:'50',b:'60',c:'70',d:'80',answer:'B'}),make('q-2',{subject:'Matemática',skill:'EF05MA07',kind:'Discursiva',prompt:'Explique uma estratégia para calcular 84 − 27.',a:'',b:'',c:'',d:'',answer:'Espera-se uma estratégia correta, com resultado 57.'}),make('q-3',{subject:'Língua Portuguesa',skill:'EF35LP03',kind:'Discursiva',prompt:'Escreva uma frase que apresente a ideia central de um texto que você leu em aula.',a:'',b:'',c:'',d:'',answer:'Avaliar coerência e identificação da ideia central.'})],
-    exams:[make('av-1',{title:'Diagnóstico de Matemática',class:'tur-1',subject:'Matemática',date:'2026-12-02',questions:['q-1','q-2'],status:'Aplicada'}),make('av-2',{title:'Diagnóstico de Matemática',class:'tur-2',subject:'Matemática',date:'2026-12-03',questions:['q-1','q-2'],status:'Aplicada'}),make('av-3',{title:'Avaliação de leitura',class:'tur-3',subject:'Língua Portuguesa',date:'2026-12-04',questions:['q-3'],status:'Planejada'})],
+    questions:[make('q-1',{subject:'Matemática',skill:'EF05MA07',matrix:'INTERNA',matrixVersion:'Demonstração 2026',kind:'Objetiva',prompt:'Uma biblioteca tem 36 livros e recebe mais 24. Quantos livros passa a ter?',a:'50',b:'60',c:'70',d:'80',answer:'B'}),make('q-2',{subject:'Matemática',skill:'EF05MA07',matrix:'INTERNA',matrixVersion:'Demonstração 2026',kind:'Discursiva',prompt:'Explique uma estratégia para calcular 84 − 27.',a:'',b:'',c:'',d:'',answer:'Espera-se uma estratégia correta, com resultado 57.'}),make('q-3',{subject:'Língua Portuguesa',skill:'EF35LP03',matrix:'INTERNA',matrixVersion:'Demonstração 2026',kind:'Discursiva',prompt:'Escreva uma frase que apresente a ideia central de um texto que você leu em aula.',a:'',b:'',c:'',d:'',answer:'Avaliar coerência e identificação da ideia central.'})],
+    exams:[make('av-1',{title:'Diagnóstico de Matemática',class:'tur-1',subject:'Matemática',date:'2026-12-02',cycle:'2026-12',questions:['q-1','q-2'],status:'Aplicada'}),make('av-2',{title:'Diagnóstico de Matemática',class:'tur-2',subject:'Matemática',date:'2026-12-03',cycle:'2026-12',questions:['q-1','q-2'],status:'Aplicada'}),make('av-3',{title:'Avaliação de leitura',class:'tur-3',subject:'Língua Portuguesa',date:'2026-12-04',cycle:'2026-12',questions:['q-3'],status:'Planejada'})],
     results:[make('res-1',{exam:'av-1',student:'alu-1',score:80}),make('res-2',{exam:'av-1',student:'alu-2',score:65}),make('res-3',{exam:'av-2',student:'alu-3',score:90}),make('res-4',{exam:'av-2',student:'alu-4',score:55})],
     indicators:[]
   };
@@ -28,8 +29,8 @@ const config={
  students:{required:['code','class','status'],unique:['code'],refs:{class:'classes'},enums:{status:['Matriculado','Transferido','Concluído']}},
  staff:{required:['name','school','role'],refs:{school:'schools'},enums:{role:roles}},
  plans:{required:['title','class','teacher','subject','skill','date','description','status'],refs:{class:'classes',teacher:'staff'},enums:{subject:SUBJECTS,status:['Rascunho','Registrado']}},
- questions:{required:['subject','skill','kind','prompt','answer'],enums:{subject:SUBJECTS,kind:['Objetiva','Discursiva']}},
- exams:{required:['title','class','subject','date','status','questions'],refs:{class:'classes'},enums:{subject:SUBJECTS,status:['Planejada','Aplicada']}},
+ questions:{required:['subject','skill','matrix','matrixVersion','kind','prompt','answer'],enums:{subject:SUBJECTS,matrix:MATRIX_TYPES,kind:['Objetiva','Discursiva']}},
+ exams:{required:['title','class','subject','date','cycle','status','questions'],refs:{class:'classes'},enums:{subject:SUBJECTS,status:['Planejada','Aplicada']}},
  results:{required:['exam','student','score'],refs:{exam:'exams',student:'students'}},
  indicators:{required:['source','year','school','metric','value','unit'],refs:{school:'schools'},enums:{source:['SAEB','SAEPI','IDEB','Avaliação própria']}}
 };
@@ -57,15 +58,18 @@ export function saveRecord(db,collection,raw,id=null){
     if(!/^EF\d{2}[A-Z]{2,4}\d{2}$/.test(r.skill))fail('Informe um código de habilidade no formato EF05MA07. A correspondência curricular ainda não é verificada.');
   }
   if(collection==='questions'){
-    if(!/^EF\d{2}[A-Z]{2,4}\d{2}$/.test(r.skill))fail('Informe um código de habilidade no formato EF05MA07.');
+    if(r.matrix==='INTERNA'&&!/^EF\d{2}[A-Z]{2,4}\d{2}$/.test(r.skill))fail('Para avaliação interna, informe um código no formato EF05MA07.');
+    if(r.matrix!=='INTERNA'&&!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,49}$/.test(r.skill))fail('Informe o código ou descritor da matriz de referência selecionada.');
     if(existing&&db.exams.some(x=>x.questions.includes(id)))fail('Questão integrante de avaliação: preserve a versão atual e cadastre nova questão.');
     if(r.kind==='Objetiva'&&(!['a','b','c','d'].every(k=>r[k]?.trim())||!['A','B','C','D'].includes(r.answer)))fail('Preencha as quatro alternativas e indique A, B, C ou D como gabarito.');
     if(r.kind==='Discursiva')for(const k of ['a','b','c','d'])r[k]='';
   }
   if(collection==='exams'){
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(r.cycle)||r.date.slice(0,7)!==r.cycle)fail('O mês de referência deve coincidir com a data de aplicação.');
+    if(r.questions.length>30)fail('A folha demonstrativa suporta até 30 questões.');
     if(!Array.isArray(r.questions)||r.questions.some(q=>getRecord(db,'questions',q)?.subject!==r.subject))fail('Selecione questões cadastradas da mesma disciplina.');
     if(new Set(r.questions).size!==r.questions.length)fail('Não repita questões.');
-    if(existing&&db.results.some(x=>x.exam===id)&&(existing.class!==r.class||existing.subject!==r.subject||existing.status!==r.status||JSON.stringify(existing.questions)!==JSON.stringify(r.questions)))fail('Avaliação com resultados: preserve turma, disciplina, questões e situação.');
+    if(existing&&db.results.some(x=>x.exam===id)&&(existing.class!==r.class||existing.subject!==r.subject||existing.cycle!==r.cycle||existing.status!==r.status||JSON.stringify(existing.questions)!==JSON.stringify(r.questions)))fail('Avaliação com resultados: preserve turma, disciplina, questões e situação.');
   }
   if(collection==='results'){
     r.score=Number(r.score);

@@ -34,7 +34,7 @@ test('plano exige professor da escola e habilidade válida',()=>{
  assert.ok(saveRecord(db,'plans',{...r,teacher:'prof-1'}).id);
 });
 test('avaliação rejeita questões de outras disciplinas e preserva gabaritos',()=>{
- const db=demoData(); const r={title:'Teste',class:'tur-1',subject:'Matemática',date:'2026-12-17',questions:['q-3'],status:'Planejada'};
+ const db=demoData(); const r={title:'Teste',class:'tur-1',subject:'Matemática',date:'2026-12-17',cycle:'2026-12',questions:['q-3'],status:'Planejada'};
  assert.throws(()=>saveRecord(db,'exams',r),/mesma disciplina/);
  assert.throws(()=>saveRecord(db,'questions',db.questions[0],'q-1'),/preserve/);
  assert.ok(saveRecord(db,'exams',{...r,questions:['q-1']}).id);

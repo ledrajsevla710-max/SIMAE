@@ -1,12 +1,14 @@
 {
   "name": "gnosia-simae",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
-    "check": "node --check web/model.js && node --check web/app.js && node --check server.mjs && node --test"
+    "check": "node --check web/model.js && node --check web/omr.js && node --check web/scanner.js && node --check web/app.js && node --check web/sw.js && node --check server.mjs && node --test"
   },
-  "engines": {"node": ">=20"}
+  "engines": {
+    "node": ">=20"
+  }
 }

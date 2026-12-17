@@ -1,4 +1,5 @@
-import {demoData, getRecord, classMetrics, average, saveRecord, removeRecord, SUBJECTS, roles} from './model.js';
+import {demoData, getRecord, classMetrics, average, saveRecord, removeRecord, SUBJECTS, roles, MATRIX_TYPES} from './model.js';
+import {buildScanner,answerSheet} from './scanner.js';
 let db=demoData(), page='dashboard', editing=null, filter='';
 const $=s=>document.querySelector(s);
 const el=(tag,attrs={},...children)=>{
@@ -29,20 +30,20 @@ const data={
  students:{title:'Alunos',singular:'aluno',desc:'Use apenas códigos fictícios. Nenhum dado pessoal é necessário neste ambiente.',fields:[field('code','Código fictício do aluno','text',{placeholder:'DEMO-A07'}),withClass(),pick('status','Situação',['Matriculado','Transferido','Concluído'])],columns:[['Código do aluno',r=>r.code],['Turma',r=>label('classes',r.class)],['Escola',r=>label('schools',getRecord(db,'classes',r.class)?.school)],['Situação',r=>status(r.status)] ]},
  staff:{title:'Equipe escolar',singular:'profissional',desc:'Cadastre perfis fictícios da gestão e docência. Perfis não são contas de login.',fields:[field('name','Nome fictício'),refs('school','Escola','schools'),pick('role','Função',roles)],columns:[['Profissional',r=>r.name],['Escola',r=>label('schools',r.school)],['Função',r=>r.role]]},
  plans:{title:'Planos de aula',singular:'plano',desc:'Planejamento por turma, professor e habilidade curricular.',fields:[field('title','Título','text',{wide:true}),withClass(),pick('teacher','Professor',teacherOptions),subject(),skill(),field('date','Data','date'),pick('status','Situação',['Rascunho','Registrado']),field('description','Objetivos e atividades','textarea',{wide:true})],columns:[['Plano',r=>r.title],['Turma',r=>label('classes',r.class)],['Disciplina',r=>r.subject],['Habilidade',r=>r.skill],['Data',r=>dateFormat(r.date)],['Situação',r=>status(r.status)]]},
- questions:{title:'Banco de questões',singular:'questão',desc:'Questões objetivas e discursivas identificadas por habilidade.',fields:[subject(),skill(),pick('kind','Tipo',['Objetiva','Discursiva']),field('prompt','Enunciado','textarea',{wide:true}),...['a','b','c','d'].map(x=>field(x,'Alternativa '+x.toUpperCase(),'text',{optional:true})),field('answer','Gabarito ou critério de correção','textarea',{wide:true,placeholder:'A, B, C ou D para objetiva; critério para discursiva'})],columns:[['Enunciado',r=>r.prompt],['Disciplina',r=>r.subject],['Habilidade',r=>r.skill],['Tipo',r=>r.kind]]},
- exams:{title:'Avaliações',singular:'avaliação',desc:'Monte avaliações por disciplina e turma, com opção de impressão.',fields:[field('title','Título','text',{wide:true}),withClass(),subject(),field('date','Data de aplicação','date'),pick('status','Situação',['Planejada','Aplicada']),field('questions','Questões da avaliação','multiple',{wide:true,opts:()=>options('questions',x=>x.subject+' · '+x.prompt)})],columns:[['Avaliação',r=>r.title],['Turma',r=>label('classes',r.class)],['Disciplina',r=>r.subject],['Data',r=>dateFormat(r.date)],['Questões',r=>r.questions.length],['Situação',r=>status(r.status)]]},
+ questions:{title:'Banco de questões',singular:'questão',desc:'Questões objetivas e discursivas identificadas por matriz e habilidade.',fields:[subject(),pick('matrix','Matriz de referência',MATRIX_TYPES),field('matrixVersion','Versão da matriz / referência','text',{wide:true,placeholder:'Edição e fonte (ou demonstração)'}),field('skill','Código da habilidade ou descritor','text',{placeholder:'Código da matriz selecionada'}),pick('kind','Tipo',['Objetiva','Discursiva']),field('prompt','Enunciado','textarea',{wide:true}),...['a','b','c','d'].map(x=>field(x,'Alternativa '+x.toUpperCase(),'text',{optional:true})),field('answer','Gabarito ou critério de correção','textarea',{wide:true,placeholder:'A, B, C ou D para objetiva; critério para discursiva'})],columns:[['Enunciado',r=>r.prompt],['Disciplina',r=>r.subject],['Matriz',r=>r.matrix],['Habilidade',r=>r.skill],['Tipo',r=>r.kind]]},
+ exams:{title:'Avaliações',singular:'avaliação',desc:'Monte avaliações por disciplina e turma, com opção de impressão.',fields:[field('title','Título','text',{wide:true}),withClass(),subject(),field('cycle','Mês de referência','month'),field('date','Data de aplicação','date'),pick('status','Situação',['Planejada','Aplicada']),field('questions','Questões da avaliação','multiple',{wide:true,opts:()=>options('questions',x=>x.subject+' · '+x.prompt)})],columns:[['Avaliação',r=>r.title],['Turma',r=>label('classes',r.class)],['Disciplina',r=>r.subject],['Mês',r=>r.cycle],['Data',r=>dateFormat(r.date)],['Questões',r=>r.questions.length],['Situação',r=>status(r.status)]]},
  results:{title:'Resultados',singular:'resultado',desc:'Registre notas de 0 a 100 de avaliações aplicadas.',fields:[pick('exam','Avaliação aplicada',()=>db.exams.filter(x=>x.status==='Aplicada').map(x=>[x.id,x.title+' · '+label('classes',x.class)])),pick('student','Aluno matriculado',()=>db.students.filter(x=>x.status==='Matriculado').map(x=>[x.id,x.code+' · '+label('classes',x.class)])),number('score','Nota (%)',0,100,'0.1')],columns:[['Aluno',r=>label('students',r.student)],['Avaliação',r=>label('exams',r.exam)],['Turma',r=>label('classes',getRecord(db,'exams',r.exam)?.class)],['Resultado',r=>r.score+'%']]},
  indicators:{title:'Indicadores oficiais',singular:'indicador',desc:'Registros de teste digitados manualmente (sem importação oficial nesta versão).',fields:[pick('source','Origem',['SAEB','SAEPI','IDEB','Avaliação própria']),number('year','Ano de referência',2000,2100),refs('school','Escola','schools'),field('metric','Indicador'),number('value','Valor',0,100000,'0.01'),field('unit','Unidade (ex.: pontos)')],columns:[['Fonte',r=>r.source],['Escola',r=>label('schools',r.school)],['Ano',r=>r.year],['Indicador',r=>r.metric],['Valor',r=>r.value+' '+r.unit]]}
 };
 const navGroups=[
  ['Visão geral',[['dashboard','◫','Painel inicial'],['reports','▥','Relatórios']]],
  ['Gestão escolar',[['schools','▦','Escolas'],['classes','▤','Turmas'],['students','◉','Alunos'],['staff','♧','Equipe escolar']]],
- ['Gestão pedagógica',[['plans','▧','Planos de aula'],['questions','☷','Banco de questões'],['exams','▣','Avaliações'],['results','◈','Resultados'],['indicators','↗','Indicadores']]],
+ ['Gestão pedagógica',[['plans','▧','Planos de aula'],['questions','☷','Banco de questões'],['exams','▣','Avaliações'],['scanner','▢','Correção por câmera'],['results','◈','Resultados'],['indicators','↗','Indicadores']]],
  ['Sistema',[['admin','⚙','Administração']]]
 ];
 function announce(message){$('#status').textContent=message;}
 function show(p){
- if(!['dashboard','reports','admin',...Object.keys(data)].includes(p))return;
+ if(!['dashboard','reports','admin','scanner',...Object.keys(data)].includes(p))return;
  page=p;filter='';render();$('#sidebar').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');$('#main').focus();window.scrollTo(0,0);
 }
 function nav(){
@@ -83,9 +84,9 @@ function report(){
 }
 function admin(){
  return [head('Administração','Configuração e estado técnico do ambiente.'),el('div',{class:'details-grid'},
- el('article',{class:'card detail-card'},el('h2',{},'Identidade institucional'),el('p',{},el('strong',{},'GNOSIA — Inteligência Educacional')),el('p',{class:'muted'},'Sistema de Monitoramento da Aprendizagem e Indicadores Educacionais (SIMAE).'),el('p',{},'Versão 0.1.0')),
+ el('article',{class:'card detail-card'},el('h2',{},'Identidade institucional'),el('p',{},el('strong',{},'GNOSIA — Inteligência Educacional')),el('p',{class:'muted'},'Sistema de Monitoramento da Aprendizagem e Indicadores Educacionais (SIMAE).'),el('p',{},'Versão 0.2.0')),
  el('article',{class:'card detail-card'},el('h2',{},'Acesso e privacidade'),status('Prévia local'),el('p',{class:'muted'},'Nenhum login, sincronização ou dado pessoal real. A autorização no servidor é requisito para produção.')),
- el('article',{class:'card detail-card'},el('h2',{},'Banco de dados'),status('Integração pendente'),el('p',{class:'muted'},'Modelagem PostgreSQL no repositório. Não há conexão direta do navegador ao Neon.')),
+ el('article',{class:'card detail-card'},el('h2',{},'Banco de dados'),status('Integração pendente'),el('p',{class:'muted'},'Esquema inicial aplicado no Neon. Não há conexão direta do navegador ao banco.')),
  el('article',{class:'card detail-card'},el('h2',{},'Perfis previstos'),el('div',{class:'action-list'},roles.map(r=>el('div',{class:'action-item'},r,el('span',{class:'pill neutral'},'Planejado'))))))];
 }
 function openEditor(collection,id=null){
@@ -124,10 +125,17 @@ function printExam(id){
  const r=getRecord(db,'exams',id);if(!r)return;
  const c=getRecord(db,'classes',r.class);
  const itemList=r.questions.map((qid,i)=>{const q=getRecord(db,'questions',qid);if(!q)return null;return el('div',{class:'question-print'},el('strong',{},(i+1)+'. '+q.prompt),q.kind==='Objetiva'?el('div',{},...['a','b','c','d'].map(k=>el('p',{},'(  ) '+k.toUpperCase()+'. '+q[k]))):el('div',{class:'answer-lines'},el('p',{},'________________________________________________'),el('p',{},'________________________________________________'),el('p',{},'________________________________________________')));});
- $('#page').replaceChildren(head('GNOSIA · '+r.title,label('schools',c?.school)+' | '+label('classes',r.class)+' | '+dateFormat(r.date),el('div',{class:'row-actions'},el('button',{class:'subtle',type:'button',on:{click:()=>show('exams')}},'Voltar'),el('button',{class:'primary',type:'button',on:{click:()=>window.print()}},'Imprimir prova'))),el('article',{class:'card'},el('p',{},'Aluno (código): __________________________     Data: ____/____/______'),el('p',{class:'muted'},'Avaliação demonstrativa · '+r.subject),...itemList));
+ $('#page').replaceChildren(head('GNOSIA · '+r.title,label('schools',c?.school)+' | '+label('classes',r.class)+' | '+dateFormat(r.date),el('div',{class:'row-actions'},el('button',{class:'subtle',type:'button',on:{click:()=>show('exams')}},'Voltar'),el('button',{class:'primary',type:'button',on:{click:()=>window.print()}},'Imprimir prova'))),el('article',{class:'card'},el('p',{},'Aluno (código): __________________________     Data: ____/____/______'),el('p',{class:'muted'},'Avaliação demonstrativa · '+r.subject+' · '+r.cycle),...itemList));const sheet=answerSheet(r,r.questions.map(q=>getRecord(db,'questions',q)).filter(Boolean));if(sheet)$('#page').append(el('section',{class:'card answer-sheet'},el('h2',{},'Cartão-resposta · questões objetivas'),sheet));
  window.scrollTo(0,0);
 }
-function render(){nav();$('#status').textContent='';$('#page').replaceChildren(...(page==='dashboard'?dashboard():page==='reports'?report():page==='admin'?admin():list(page)));}
+function render(){nav();$('#status').textContent='';$('#page').replaceChildren(...(page==='dashboard'?dashboard():page==='reports'?report():page==='admin'?admin():page==='scanner'?buildScanner({db,el,head,announce}):list(page)));}
 $('#menu').addEventListener('click',()=>{const open=$('#sidebar').classList.toggle('open');$('#menu').setAttribute('aria-expanded',String(open));});
 $('#reset').addEventListener('click',()=>{if(window.confirm('Restaurar todos os dados fictícios da demonstração?')){db=demoData();show('dashboard');announce('Demonstração restaurada.');}});
 render();
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;$('#install').hidden=false;});
+window.addEventListener('appinstalled',()=>{installPrompt=null;$('#install').hidden=true;announce('GNOSIA instalado.');});
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#install').hidden=true;
+$('#install').addEventListener('click',async()=>{if(installPrompt){try{await installPrompt.prompt();await installPrompt.userChoice;}finally{installPrompt=null;}}else $('#install-help').showModal();});
+$('#close-install').addEventListener('click',()=>$('#install-help').close());
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{ /* instalação assistida continua disponível */ });
