@@ -14,3 +14,30 @@ main{padding:24px clamp(18px,3vw,40px) 40px;flex:1;max-width:1600px;width:100%;m
 
 /* GNOSIA — identidade visual */
 .brand strong{color:#ff6b00}.primary,.file-input::file-selector-button{background:#ff6b00;border-color:#ff6b00;color:#121212}.primary:hover,.file-input::file-selector-button:hover{background:#e85f00;color:#121212}.nav-button[aria-current=page]{background:#ff6b00;color:#121212}.nav-button[aria-current=page] .nav-icon{color:#121212}
+
+/* Administração da rede */
+.network{min-width:0}
+.network .card{margin-bottom:16px}
+.network .net-stat{color:var(--ink);font-weight:650;display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0;position:relative;text-align:left}
+.net-stat strong{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.2}
+.net-stat[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.net-stat[aria-pressed=true] strong{color:#ff8126}
+.net-stat:hover{border-color:#ff6b00}
+.network-heading,.net-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.network-heading h2,.net-row h3{margin:0}
+.network-heading small{flex-basis:100%}
+.network-controls{display:grid;grid-template-columns:1.2fr 1fr 1.2fr auto;gap:12px;align-items:end;margin:16px 0}
+.network-controls label{font-weight:650;font-size:14px;min-width:0}
+.network-controls select,.network-controls input,.network-controls button{border:1px solid #c8c8ce;border-radius:9px;min-height:44px;background:white;color:#222;padding:8px 10px}
+.network-controls select,.network-controls input{width:100%;display:block;font-size:16px;font-weight:400;margin-top:5px}
+.net-row{padding:18px 0;border-top:1px solid var(--line)}
+.net-body{flex:1 1 250px;min-width:0;overflow-wrap:anywhere}
+.net-row h3{font-size:17px;margin:6px 0 3px}
+.net-progress{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:13px}
+.net-progress progress{accent-color:#c95200;width:130px;max-width:100%}
+.network .tiny{min-height:44px}
+.network summary{font-weight:700;cursor:pointer}
+.network .action-item{flex-wrap:wrap;overflow-wrap:anywhere}
+.net-empty{padding:20px;text-align:center;border-radius:12px;background:#f7f7f8}
+@media(max-width:1120px){.network-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.network-controls{grid-template-columns:minmax(0,1fr)}.network .net-stat{font-size:14px;padding:13px}.net-row .row-actions{width:100%}.net-row button{flex:1}.network .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-const files = new Map([['/','index.html'],['/index.html','index.html'],['/app.js','app.js'],['/model.js','model.js'],['/style.css','style.css'],['/logo.svg','logo.svg'],['/scanner.js','scanner.js'],['/omr.js','omr.js'],['/sw.js','sw.js'],['/manifest.webmanifest','manifest.webmanifest'],['/icon-192.png','icon-192.png'],['/icon-512.png','icon-512.png'],['/icon-maskable.png','icon-maskable.png']]);
+const files = new Map([['/','index.html'],['/index.html','index.html'],['/app.js','app.js'],['/admin.js','admin.js'],['/model.js','model.js'],['/style.css','style.css'],['/logo.svg','logo.svg'],['/scanner.js','scanner.js'],['/omr.js','omr.js'],['/sw.js','sw.js'],['/manifest.webmanifest','manifest.webmanifest'],['/icon-192.png','icon-192.png'],['/icon-512.png','icon-512.png'],['/icon-maskable.png','icon-maskable.png']]);
 const types = { html:'text/html; charset=utf-8', js:'text/javascript; charset=utf-8', css:'text/css; charset=utf-8', svg:'image/svg+xml',png:'image/png',webmanifest:'application/manifest+json' };
 const port = Number(process.env.PORT || 8080);
 createServer(async (req,res) => {

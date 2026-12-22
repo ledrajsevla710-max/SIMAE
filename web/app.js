@@ -1,6 +1,7 @@
+import {networkRows,matches} from './admin.js';
 import {demoData, getRecord, classMetrics, average, saveRecord, removeRecord, SUBJECTS, roles, MATRIX_TYPES} from './model.js';
 import {buildScanner,answerSheet} from './scanner.js';
-let db=demoData(), page='dashboard', editing=null, filter='';
+let db=demoData(), page=location.hash==='#admin'?'admin':'dashboard', editing=null, filter='';
 const $=s=>document.querySelector(s);
 const el=(tag,attrs={},...children)=>{
  const n=document.createElement(tag);
@@ -44,6 +45,7 @@ const navGroups=[
 function announce(message){$('#status').textContent=message;}
 function show(p){
  if(!['dashboard','reports','admin','scanner',...Object.keys(data)].includes(p))return;
+ if(p==='admin'||location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search+(p==='admin'?'#admin':''));
  page=p;filter='';render();$('#sidebar').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');$('#main').focus();window.scrollTo(0,0);
 }
 function nav(){
@@ -56,14 +58,14 @@ function action(title,desc,target){return el('div',{class:'action-item'},el('div
 function dashboard(){
  const mean=average(db.results.map(x=>x.score));
  return [
- head('Visão geral da rede','Acompanhe a organização escolar e os resultados de aprendizagem.'),
+ head('Visão geral da rede','Acompanhe a organização escolar e os resultados de aprendizagem.',el('button',{class:'primary',type:'button',on:{click:()=>show('admin')}},'Administrar rede')),
  el('div',{class:'metrics'},metric('Escolas ativas',db.schools.filter(x=>x.status==='Ativa').length,'Unidades demonstrativas'),metric('Turmas cadastradas',db.classes.length,'Ensino Fundamental'),metric('Alunos matriculados',db.students.filter(x=>x.status==='Matriculado').length,'Matrículas atuais'),metric('Média das avaliações',mean===null?'—':mean+'%','Média simples das notas lançadas')),
  el('div',{class:'dashboard-row'},el('article',{class:'card'},el('h2',{},'Aprendizagem por turma'),el('p',{class:'muted'},'Média de resultados lançados · dados fictícios'),...db.classes.map(c=>{let m=classMetrics(db,c.id);return el('div',{class:'bar-row'},el('strong',{},c.name),el('progress',{class:'performance',value:m.mean??0,max:100,'aria-label':'Média '+c.name}),el('span',{},m.mean===null?'—':m.mean+'%'));})),el('article',{class:'card'},el('h2',{},'Ações pedagógicas'),el('p',{class:'muted'},'Acesse os módulos de trabalho.'),el('div',{class:'action-list'},action('Planos de aula',db.plans.filter(x=>x.status==='Rascunho').length+' rascunho(s)','plans'),action('Avaliações',db.exams.filter(x=>x.status==='Planejada').length+' planejada(s)','exams'),action('Indicadores','Registros manuais de teste','indicators')))),
  el('article',{class:'card'},el('h2',{},'Cobertura das avaliações'),el('p',{class:'muted'},'Alunos com pelo menos um resultado de avaliação aplicada.'),...db.classes.map(c=>{const m=classMetrics(db,c.id);return el('div',{class:'action-item'},el('div',{},el('strong',{},c.name),el('small',{},label('schools',c.school))),el('span',{class:'pill'},m.assessed+' de '+m.students));}))
  ];
 }
 function rowActions(collection,r){
- const buttons=[el('button',{type:'button',class:'tiny',on:{click:()=>openEditor(collection,r.id)}},'Editar'),el('button',{type:'button',class:'tiny danger',on:{click:()=>{if(!window.confirm('Excluir este registro fictício?'))return;try{removeRecord(db,collection,r.id);render();announce('Registro removido.');}catch(e){announce(e.message);}}}},'Excluir')];
+ const buttons=[el('button',{type:'button',class:'tiny',on:{click:()=>openEditor(collection,r.id)}},'Editar'),el('button',{type:'button',class:'tiny danger',on:{click:()=>{if(!window.confirm('Excluir este registro fictício?'))return;try{removeRecord(db,collection,r.id);logChange('Exclusão',collection,r);render();announce('Registro removido.');}catch(e){announce(e.message);}}}},'Excluir')];
  if(collection==='exams') buttons.unshift(el('button',{type:'button',class:'tiny',on:{click:()=>printExam(r.id)}},'Prova'));
  return el('div',{class:'row-actions'},buttons);
 }
@@ -82,12 +84,83 @@ function report(){
  const rows=db.classes.map(c=>{const m=classMetrics(db,c.id);return [c.name,label('schools',c.school),c.year,m.students,m.assessed,m.results,m.mean===null?'—':m.mean+'%'];});
  return [head('Relatórios de aprendizagem','Indicadores agregados por turma, baseados somente nas notas demonstrativas.',el('button',{type:'button',class:'primary',on:{click:()=>window.print()}},'Imprimir relatório')),el('article',{class:'card data-card'},table(['Turma','Escola','Ano','Alunos','Avaliados','Resultados','Média'],rows)),el('div',{class:'notice'},'As médias representam as notas lançadas e não são equivalentes a indicadores oficiais do SAEB, SAEPI ou IDEB.')];
 }
+const changes=[];
+const view={};
+function resetAdmin(){Object.assign(view,{kind:'schools',school:'',term:'',tag:''});}
+resetAdmin();
+function logChange(action,collection,record){
+ const title=['schools','classes','staff'].includes(collection)?record.name:'';
+ changes.unshift({action,section:data[collection].title,title,time:new Date().toLocaleString('pt-BR')});
+ changes.splice(30);
+}
 function admin(){
- return [head('Administração','Configuração e estado técnico do ambiente.'),el('div',{class:'details-grid'},
- el('article',{class:'card detail-card'},el('h2',{},'Identidade institucional'),el('p',{},el('strong',{},'GNOSIA — Inteligência Educacional')),el('p',{class:'muted'},'Sistema de Monitoramento da Aprendizagem e Indicadores Educacionais (SIMAE).'),el('p',{},'Versão 0.2.0')),
- el('article',{class:'card detail-card'},el('h2',{},'Acesso e privacidade'),status('Prévia local'),el('p',{class:'muted'},'Nenhum login, sincronização ou dado pessoal real. A autorização no servidor é requisito para produção.')),
- el('article',{class:'card detail-card'},el('h2',{},'Banco de dados'),status('Integração pendente'),el('p',{class:'muted'},'Esquema inicial aplicado no Neon. Não há conexão direta do navegador ao banco.')),
- el('article',{class:'card detail-card'},el('h2',{},'Perfis previstos'),el('div',{class:'action-list'},roles.map(r=>el('div',{class:'action-item'},r,el('span',{class:'pill neutral'},'Planejado'))))))];
+ const titles={schools:'Escolas',staff:'Equipe',classes:'Turmas',tasks:'Pendências'};
+ const create={schools:'+ Nova escola',staff:'+ Novo profissional',classes:'+ Nova turma'};
+ const btn=(text,click,cls='tiny')=>el('button',{type:'button',class:cls,on:{click}},text);
+ const select=(name,first,items,value,change)=>el('label',{},name,el('select',{on:{change:e=>change(e.target.value)}},
+   [['',first],...items].map(([id,text])=>el('option',{value:id,selected:id===value?'selected':null},text))));
+ if(!db.schools.some(s=>s.id===view.school))view.school='';
+ const box=el('div',{class:'network'}),summary=el('div',{class:'metrics'}),controls=el('div',{class:'network-controls'});
+ const list=el('div'),count=el('p',{role:'status',class:'muted'}),heading=el('div',{class:'network-heading'});
+ let rows;
+ function edit(target,id,defaults={}){
+  openEditor(target,id);
+  for(const [key,value] of Object.entries(defaults)){
+   const input=$('#editor [name="'+key+'"]');
+   if(input&&value&&Array.from(input.options||[]).some(o=>o.value===value)){input.value=value;input.dispatchEvent(new Event('change'));}
+  }
+ }
+ function draw(){
+  const kind=view.kind;
+  const visible=rows[kind].filter(row=>matches(row,view.term,view.tag));
+  count.textContent=visible.length+' de '+rows[kind].length+' registros';
+  list.replaceChildren();
+  if(!visible.length)list.append(el('p',{class:'net-empty'},rows[kind].length?'Nenhum resultado. Tente limpar os filtros.':kind==='tasks'?'Nenhuma pendência encontrada nas turmas selecionadas.':'Nenhum cadastro nesta seleção.'));
+  for(const row of visible){
+   const body=el('div',{class:'net-body'},el('span',{class:'pill'},row.tag),el('h3',{},row.title),el('div',{class:'muted'},row.detail));
+   const actions=el('div',{class:'row-actions'});
+   if(row.coverage){
+    const m=row.coverage;
+    body.append(el('div',{class:'net-progress'},el('progress',{max:m.students||1,value:m.assessed,'aria-label':'Matrículas com resultado em '+row.title}),m.assessed+' de '+m.students+' com resultado'));
+   }
+   if(kind==='tasks'){
+    if(row.target==='results')actions.append(btn('Lançar resultado',()=>edit('results',null,{exam:row.record})));
+    else actions.append(btn(row.record?'Revisar plano':'Criar plano',()=>edit('plans',row.record,{class:row.classId})));
+   }else{
+    if(kind==='schools')actions.append(btn('Ver turmas',()=>{view.school=row.id;switchKind('classes');}));
+    actions.append(btn('Editar',()=>edit(kind,row.id)));
+   }
+   list.append(el('article',{class:'net-row'},body,actions));
+  }
+ }
+ function switchKind(kind){
+  Object.assign(view,{kind,tag:'',term:''});refresh();
+  summary.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+ }
+ function refresh(){
+  rows=networkRows(db,view.school);
+  summary.replaceChildren(...Object.entries(titles).map(([key,title])=>el('button',{type:'button',class:'card net-stat','aria-pressed':key===view.kind,on:{click:()=>switchKind(key)}},
+   el('span',{},title),el('strong',{},rows[key].length))));
+  const kind=view.kind,tags=[...new Set(rows[kind].map(r=>r.tag))];
+  if(!tags.includes(view.tag))view.tag='';
+  const search=el('input',{type:'search',placeholder:'Nome, código ou descrição',value:view.term,on:{input:e=>{view.term=e.target.value;draw();}}});
+  controls.replaceChildren(
+   select('Escola','Toda a rede',options('schools'),view.school,v=>{view.school=v;view.term=view.tag='';refresh();}),
+   select(({staff:'Função',classes:'Ano escolar',schools:'Situação',tasks:'Tipo'})[kind],'Todos',tags.map(t=>[t,t]),view.tag,v=>{view.tag=v;draw();}),
+   el('label',{},'Pesquisar',search),btn('Limpar filtros',()=>{view.term=view.tag=view.school='';refresh();}));
+  heading.replaceChildren(el('h2',{},titles[kind]));
+  if(create[kind])heading.append(btn(create[kind],()=>edit(kind,null,{school:view.school}),'primary'));
+  if(kind==='tasks')heading.append(el('small',{class:'muted'},'Planos ausentes, rascunhos e notas faltantes em avaliações aplicadas.'));
+  if(kind==='staff')heading.append(el('small',{class:'muted'},'Os perfis são fictícios e não concedem acesso ao sistema.'));
+  draw();
+ }
+ refresh();
+ const historyBox=el('details',{class:'card'},el('summary',{},'Histórico da sessão ('+changes.length+')'),
+   el('p',{class:'muted'},'Últimas 30 alterações nos formulários. O histórico é apagado ao restaurar ou recarregar a demonstração.'),
+   changes.length?changes.map(c=>el('div',{class:'action-item'},el('strong',{},[c.action,c.section,c.title].filter(Boolean).join(' · ')),el('small',{},c.time))):el('p',{},'Nenhuma alteração registrada.'));
+ box.append(summary,el('section',{class:'card'},heading,controls,count,list),historyBox,
+   el('details',{class:'card'},el('summary',{},'Ambiente e privacidade'),el('p',{},'GNOSIA · Demonstração local. Os dados ficam na memória desta página. Não há autenticação nem sincronização com o Neon nesta versão.')));
+ return [head('Administração da rede','Selecione um indicador para consultar cadastros ou resolver pendências.',btn('Visão geral',()=>show('dashboard'),'subtle')),box];
 }
 function openEditor(collection,id=null){
  const conf=data[collection],r=id?getRecord(db,collection,id):{};editing={collection,id};
@@ -116,7 +189,7 @@ function openEditor(collection,id=null){
 $('#edit-form').addEventListener('submit',event=>{
  event.preventDefault();if(!editing)return;const form=new FormData(event.currentTarget),r=Object.fromEntries(form);
  if(editing.collection==='exams')r.questions=form.getAll('questions');
- try{saveRecord(db,editing.collection,r,editing.id);$('#editor').close();editing=null;render();announce('Registro salvo nesta sessão demonstrativa.');}
+ try{const saved=saveRecord(db,editing.collection,r,editing.id);logChange(editing.id?'Edição':'Cadastro',editing.collection,saved);$('#editor').close();editing=null;render();announce('Registro salvo nesta sessão demonstrativa.');}
  catch(e){$('#form-error').textContent=e.message;}
 });
 for(const id of ['#cancel','#cancel-top'])$(id).addEventListener('click',()=>{$('#editor').close();editing=null;});
@@ -130,7 +203,7 @@ function printExam(id){
 }
 function render(){nav();$('#status').textContent='';$('#page').replaceChildren(...(page==='dashboard'?dashboard():page==='reports'?report():page==='admin'?admin():page==='scanner'?buildScanner({db,el,head,announce}):list(page)));}
 $('#menu').addEventListener('click',()=>{const open=$('#sidebar').classList.toggle('open');$('#menu').setAttribute('aria-expanded',String(open));});
-$('#reset').addEventListener('click',()=>{if(window.confirm('Restaurar todos os dados fictícios da demonstração?')){db=demoData();show('dashboard');announce('Demonstração restaurada.');}});
+$('#reset').addEventListener('click',()=>{if(window.confirm('Restaurar todos os dados fictícios da demonstração?')){db=demoData();changes.length=0;resetAdmin();show('dashboard');announce('Demonstração restaurada.');}});
 render();
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;$('#install').hidden=false;});
